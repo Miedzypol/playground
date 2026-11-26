@@ -9,6 +9,11 @@ LOCAL_MODELS_REGISTRY = {}
 
 # list(availableModels.keys())
 
+openAIProviders = {
+    "openrouter": "https://openrouter.ai/api/v1",
+    "nanogpt": "https://api.nano-gpt.com/api/v1"
+}
+
 MENU_STYLE = Style.from_dict({
     'dialog': 'bg:#728E6D',
     'dialog.title': 'bg:#728E6D #E5CD82 bold',
@@ -24,10 +29,6 @@ with open("data/save.json", "r") as file:
 
 load_dotenv() 
     
-client = OpenAI(
-        base_url="https://openrouter.ai/api/v1",
-        api_key=os.getenv("OPENROUTER_API_KEY"),
-)
 
 availableModels = {
     "openrouter": [
@@ -43,6 +44,9 @@ availableModels = {
         "openai/gpt-oss-120b",
         "openai/gpt-oss-20b",
         "qwen/qwen3.8-27b"
+    ],
+    "nanogpt": [
+        "upstage/solar-mini-4-5"
     ],
     "local": []
 }

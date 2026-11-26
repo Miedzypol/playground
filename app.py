@@ -32,6 +32,9 @@ utils.printlogo(printmesg=True)
 
 print("Variables", end='... ')
 
+
+
+
 chosenModel = cnfg.get('General', 'default_model')
 chosenProvider = None
 
