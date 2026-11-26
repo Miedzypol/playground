@@ -51,6 +51,10 @@ coverage.xml
 *.mo
 *.pot
 
+# Runtime data (may contain API keys)
+data/*.json
+!data/*.json.example
+
 # Environments
 .env
 .venv

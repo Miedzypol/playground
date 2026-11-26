@@ -239,3 +239,11 @@ while True:
         break
     except openai.AuthenticationError:
         print("Authentication error. Check your API key. It can be expired or invalid. ")
+    except openai.RateLimitError:
+        print("Rate limit reached. Wait a moment and try again.")
+    except openai.APIConnectionError:
+        print("Could not reach the provider. Check your connection and try again.")
+    except openai.APIStatusError as error:
+        print(f"The provider rejected the request (HTTP {error.status_code}).")
+    except Exception as error:
+        print(f"Something went wrong: {error}. You can keep using the app.")

@@ -7,10 +7,19 @@ from openai import OpenAI
 
 client = None
 
+PLACEHOLDER_API_KEY = "key"
+
+class MissingAPIKeyError(Exception):
+    pass
+
 def getAPIKey(provider):
     with open("data/providers.json", "r") as file:
         keys = json.load(file)
-    api_key = keys[provider]
+    api_key = keys.get(provider, "")
+    if not api_key or api_key == PLACEHOLDER_API_KEY:
+        raise MissingAPIKeyError(
+            f"No API key configured for {provider}. Add it in data/providers.json."
+        )
     return api_key
 
 def openAIclient(provider):
@@ -89,6 +98,40 @@ def requestLocalModel(prompt, model):
 
 
 
+def describe_provider_error(error):
+    if isinstance(error, MissingAPIKeyError):
+        return str(error)
+    if isinstance(error, NotImplementedError):
+        return f"{error} Local models are disabled for now."
+    if isinstance(error, FileNotFoundError):
+        return "Missing configuration file. Run the app again to recreate data files."
+
+    status = getattr(error, "status_code", None)
+    if status in (401, 403):
+        return "Authentication failed. Your API key is invalid, expired or lacks access."
+    if status == 404:
+        return "The model or endpoint was not found. Check the selected model name."
+    if status == 429:
+        return "Rate limit reached. Wait a moment and try again."
+    if status is not None and status >= 500:
+        return "The provider is unavailable right now. Try again in a few seconds."
+    if status is not None:
+        return f"The provider rejected the request (HTTP {status})."
+
+    name = type(error).__name__
+    if name in (
+        "APIConnectionError",
+        "APITimeoutError",
+        "ConnectError",
+        "ConnectTimeout",
+        "ReadTimeout",
+        "TimeoutException",
+    ):
+        return "Could not reach the provider. Check your connection and try again."
+
+    return f"Request failed: {error}"
+
+
 def requestAPI(prompt, chosenModel, availableModels, provider=None):
     providers = {
         "local": requestLocalModel,
@@ -113,6 +156,11 @@ def requestAPI(prompt, chosenModel, availableModels, provider=None):
     if provider not in providers:
         raise ValueError(f"Unknown model provider: {provider}")
 
-    providers[provider](prompt, chosenModel)
+    try:
+        providers[provider](prompt, chosenModel)
+    except Exception as error:
+        print()
+        print(describe_provider_error(error))
+        return 1
 
     return 0
