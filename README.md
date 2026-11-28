@@ -11,11 +11,9 @@ Epo Playground is a command-line interface tool for interacting with AI models a
 
 - **Interactive CLI** - Clean, colored interface with command support
 - **Multiple AI Models** - Support for various models from OpenRouter
-- **Local Models** - Run local GGUF models via llama-cpp-python
 - **Streaming Responses** - Real-time response display
 - **Session Management** - Start new sessions and clear chat history
 - **System Prompts** - Configurable system prompts for different models
-- **Model Downloading** - Built-in system for downloading local models
 - **Auto-completion** - Intelligent command suggestions
 
 ---
@@ -34,43 +32,33 @@ git clone https://github.com/Miedzypol/playground.git
 cd playground
 
 # Create virtual environment (optional but recommended)
-python -m venv venv
-source venv/bin/activate  # Linux/Mac
-# or
-venv\Scripts\activate  # Windows
+python -m venv .venv
 
-# Install dependencies
-pip install -r requirements.txt
+# Windows PowerShell
+.\.venv\Scripts\Activate.ps1
 
-# Copy environment config file
-cp .env.example .env
+# macOS/Linux
+source .venv/bin/activate
 
-# Edit .env and add your OpenRouter API key
-nano .env  # Linux/Mac
-# or
-notepad .env  # Windows
+# Install the project and its dependencies in editable mode
+python -m pip install -e .
+
+# Start the installed command
+epo-playground
 ```
+
+For a quick source checkout run, `python app.py` remains available.
 
 ---
 
 ## Configuration
 
 ### First run
-1. Run the app using `python app.py`
-2. Select a provider (you will get asked to put your API keys into .env . Don't worry, if you alerady have done it, just ignore it) and provide your username
-3. Have fun!
-
-How .env looks like:
-```env
-OPENROUTER_API_KEY=your_api_key_here
-GROQ_API_KEY=your_api_key_here
-```
-
-> WARNING! Do NOT copy save.json.example and sessions.json.example and remove the .example at the end! In the first run it would get automatically copied.
+On first launch, choose a provider and enter its API key when prompted. Provider keys, settings, and chat history are stored in the operating system's user data folder, not in the project directory. Keep that folder private.
 
 ### Optional Settings
 
-In the `config.ini` file, you can also define the default model.
+Edit `config.ini` in the app's user data folder to change the default model. On Windows this is under `%LOCALAPPDATA%\Project Aurly\epo-playground`; settings and API keys are kept outside the project folder.
 
 ---
 
@@ -79,7 +67,7 @@ In the `config.ini` file, you can also define the default model.
 ### Running
 
 ```bash
-python app.py
+epo-playground
 ```
 
 ### Available Commands
@@ -117,37 +105,7 @@ Bye!
 
 ## Local Models
 
-For now, the app does not support local models. Until all the issues would be fixed, local models are off.
-
-### Supported Models
-
-No supported models for now (4th of November 2026)
-
-### (un)Available Model Series
-
-- **Mosaic v1** - QuickFix-2B, Coder-4B (Not available for download)
-- **ADM - 1** - 3B decision model. You can download it on [Hugging Face](https://huggingface.co/Aurley/ADM-1)
-
-### Downloading Models
-
-1. Select "Test local Epo models..." from the menu
-2. Choose a model series (e.g., Mosaic v1)
-3. The application will automatically download the model and system prompt (if available)
-
-Models are stored in the `models/` directory with this structure:
-```
-models/
-└── mosaic/
-    └── v1/
-        ├── mosaic-v1-quickfix.gguf
-        └── system-prompt.md
-```
-
-### Manual Model Addition
-
-1. Place your `.gguf` file in `models/<series>/<version>/`
-2. Optionally: add a `system-prompt.md` file in the same directory
-3. Launch the application - models will be automatically detected
+Local model inference is not currently implemented. Local models may appear in the selection flow, but selecting one will not work yet.
 
 ---
 
@@ -155,19 +113,63 @@ models/
 
 ```
 playground/
-├── app.py              # Main CLI application
-├── utils.py            # Utility functions
-├── config.ini          # Application configuration
-├── requirements.txt    # Python dependencies
-├── .env.example        # Environment variables template
-├── .gitignore          # Ignored files
-├── LICENSE             # License (BSD 3-Clause)
-└── AGENTS.md           # AI agents guidelines
+├── app.py
+├── pyproject.toml
+├── requirements.txt
+├── README.md
+├── LICENSE
+└── src/
+    └── epo_playground/
+        ├── __init__.py
+        ├── ascii.py
+        ├── cli.py
+        ├── communication.py
+        ├── config.ini
+        ├── config.py
+        └── data/
+            └── *.json.example
 ```
 
 ---
 
-## Configuration
+## Testing a PyPI Release
+
+The package can be built from the project root using [`pyproject.toml`](./pyproject.toml). Check that the name `epo-playground` is available on PyPI before choosing it for a public release.
+
+Create a separate account at [TestPyPI](https://test.pypi.org/) and create an API token there. TestPyPI accounts and releases are separate from real PyPI.
+
+Build and check the distributions from the project root:
+
+```powershell
+python -m pip install --upgrade build twine
+python -m build
+python -m twine check dist\*
+```
+
+Upload to TestPyPI. When prompted, use `__token__` as the username and your TestPyPI token as the password. Do not share or commit the token:
+
+```powershell
+python -m twine upload --repository testpypi dist\*
+```
+
+Install the uploaded package in a clean virtual environment and try it outside the repository:
+
+```powershell
+python -m venv .venv-test
+.\.venv-test\Scripts\Activate.ps1
+python -m pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ epo-playground
+epo-playground
+```
+
+The extra index lets pip download dependencies that are on PyPI rather than TestPyPI. After the TestPyPI install and startup checks pass, upload the same release distributions to PyPI:
+
+```powershell
+python -m twine upload dist\*
+```
+
+---
+
+## config.ini Reference
 
 ### config.ini
 

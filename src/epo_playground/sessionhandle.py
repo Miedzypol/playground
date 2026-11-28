@@ -1,10 +1,10 @@
 import json
 import time
-from pathlib import Path
 
-from config import _base_system_prompt
+from . import config
+from .paths import SESSIONS_FILE
 
-SESSION_FILE = Path("data/sessions.json")
+SESSION_FILE = SESSIONS_FILE
 messages = []
 current_session_id = None
 
@@ -20,11 +20,12 @@ def _load_sessions():
 
 
 def _new_messages():
-    return [{"role": "system", "content": _base_system_prompt}]
+    return [{"role": "system", "content": config._base_system_prompt}]
 
 
 def startsession(session_id=None):
     global current_session_id
+    config.reload_save()
     sessions = _load_sessions()
     if not sessions:
         newsession()
@@ -40,13 +41,13 @@ def startsession(session_id=None):
     messages[:] = session.get("messages", [])
 
     if not messages or messages[0].get("role") != "system":
-        messages.insert(0, {"role": "system", "content": _base_system_prompt})
+        messages.insert(0, {"role": "system", "content": config._base_system_prompt})
     else:
         model_instructions_marker = "\n\nModel-Specific Instructions:\n"
         model_instructions = messages[0]["content"].partition(
             model_instructions_marker
         )[2]
-        messages[0]["content"] = _base_system_prompt
+        messages[0]["content"] = config._base_system_prompt
         if model_instructions:
             messages[0]["content"] += (
                 f"{model_instructions_marker}{model_instructions}"

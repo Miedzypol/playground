@@ -54,6 +54,7 @@ coverage.xml
 # Environments
 .env
 .venv
+.venv-test
 env/
 venv/
 ENV/
@@ -70,3 +71,9 @@ venv.bak/
 # OS
 .DS_Store
 Thumbs.db
+data/providers.json
+data/save.json
+data/sessions.json
+src/epo_playground/data/providers.json
+src/epo_playground/data/save.json
+src/epo_playground/data/sessions.json
