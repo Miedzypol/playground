@@ -3,7 +3,10 @@
 
 > **CLI for communicating with AI Agents**
 
-Epo Playground is a command-line interface tool for interacting with AI models and systems, inspired by Pi and OpenCode CLI interfaces. Currently uses OpenRouter and Groq API, with plans to add more providers and tools later.
+Epo Playground is a command-line interface tool for interacting with AI models and systems, inspired by Pi and OpenCode CLI interfaces. Currently uses OpenRouter, Groq API and NanoGPT, with plans to add more providers and tools later.
+
+## Notice
+> Because the app is still in beta, we recommend to not use expensive AI models. Instead of fetching all models we use curated list of them that should be enough for most users. If it doesn't suite your needs, please edit config.py file in src/epo-playground. Thanks!
 
 ---
 
@@ -198,7 +201,16 @@ The project is licensed under **BSD 3-Clause License**.
 See [LICENSE](LICENSE) for details.
 
 ---
+## What's in the next version?
+### Next version: 1.4
+Main features:
+- Memory system
+- Tool calling
+Side features:
+- Available to some users: new provider: Aurly Inference
+- Custom OpenAI provider
 
+--
 ## Author
 
 **Project Aurly** (ayllo)
@@ -211,5 +223,5 @@ For questions or issues, open an Issue in the GitHub repository.
 
 ---
 
-*Epo Playground v1.2 | (c) 2026 Project Aurly*
+*Epo Playground v1.3.1 | (c) 2026 Project Aurly*
 <img width="2400" height="2400" alt="wallpaper" src="https://github.com/user-attachments/assets/b3ed1df2-4015-4e28-be79-f07186fb8518" />
